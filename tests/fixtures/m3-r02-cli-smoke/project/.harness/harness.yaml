@@ -1,0 +1,31 @@
+# Disposable fixture harness for the M3/R02 practical CLI smoke.
+# Everything here is deliberately small: the smoke is about the CLI pipeline,
+# not about a rich project.
+name: m3-r02-cli-smoke
+
+always_on:
+  - systemprompt.md
+  - guardrails.md
+  - LongTermMEMORY.md
+  - tool_descriptions/tool_guidance.md
+
+always_on_max: 8000
+
+skills_dir: skills
+sub_agents_dir: sub_agents
+scripts_dir: scripts
+project_instructions: AGENTS.md
+
+provider:
+  api_key_env: HARNESS_API_KEY
+
+context_budget_tokens: 32000
+context_keep_recent: 6
+router_max_skills: 3
+
+editable:
+  - systemprompt.md
+  - guardrails.md
+  - tool_descriptions/tool_guidance.md
+  - skills/*/SKILL.md
+  - LongTermMEMORY.md

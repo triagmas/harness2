@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "suite": {
+    "id": "all-fail",
+    "version": "1.0.0"
+  },
+  "runner": {
+    "name": "all-fail-baseline",
+    "version": "1",
+    "harness": "fixture"
+  },
+  "cases": [
+    {
+      "id": "optional-check",
+      "spec": {
+        "id": "optional-check",
+        "required": false,
+        "goal": "Необязательный кейс, который фактически выполнялся",
+        "expectations": [
+          {
+            "id": "answer",
+            "description": "Ответ равен ожидаемому",
+            "kind": "equals",
+            "value": "right"
+          }
+        ]
+      },
+      "outcome": "fail",
+      "run": {
+        "steps": 2,
+        "tool_errors": 0,
+        "interrupted": false,
+        "hit_step_cap": false
+      },
+      "expectations": [
+        {
+          "id": "answer",
+          "observed": "wrong"
+        }
+      ],
+      "evidence": [],
+      "reason": "получено wrong вместо right"
+    }
+  ]
+}

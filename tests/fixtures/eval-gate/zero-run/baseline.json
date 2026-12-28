@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "suite": {
+    "id": "zero-run",
+    "version": "1.0.0"
+  },
+  "runner": {
+    "name": "zero-run-baseline",
+    "version": "1",
+    "harness": "fixture"
+  },
+  "cases": [
+    {
+      "id": "optional-only",
+      "spec": {
+        "id": "optional-only",
+        "required": false,
+        "goal": "Необязательный кейс, который не запускался ни в одном прогоне",
+        "expectations": [
+          {
+            "id": "answer",
+            "description": "Ответ не пуст",
+            "kind": "non_empty",
+            "value": ""
+          }
+        ]
+      },
+      "outcome": "not_run",
+      "run": {
+        "steps": 0,
+        "tool_errors": 0,
+        "interrupted": false,
+        "hit_step_cap": false
+      },
+      "expectations": [],
+      "evidence": [],
+      "reason": "необязательный кейс не запускался: нет фактического прогона"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+[package]
+name = "harness2"
+version = "0.1.0"
+edition = "2024"
+description = "A thin personal agent harness: the harness is a tree of editable files"
+license = "MIT"
+
+[[bin]]
+name = "harness"
+path = "src/main.rs"
+
+[dependencies]
+async-stream = "0.3.6"
+axum = { version = "0.8.9", features = ["json", "http1", "tokio"] }
+crossterm = "0.29.0"
+futures-util = "0.3.34"
+ratatui = "0.30.2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1.0.154"
+# serde_yaml is archived and serde_yml is deprecated; serde_norway is the maintained fork.
+serde_norway = "0.9"
+# The undo manifest records a digest, so a copied snapshot can be proven unchanged before restore.
+sha2 = "0.10"
+tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros", "net", "signal", "sync", "time"] }
+tower-http = { version = "0.7.1", features = ["fs"] }
+ureq = { version = "3", features = ["json"] }
+# Argon2id is the only owner credential: no daemon and no OS principal, just a hash in ~/.harness.
+argon2 = "0.5.3"
+
+[target.'cfg(unix)'.dependencies]
+# Disabling terminal echo while the owner types the password on stdin: no new dependency tree, the
+# crate is already in the lockfile through the TUI.
+termios = "0.3.3"
+
+[target.'cfg(not(unix))'.dependencies]
+getrandom = "0.2"

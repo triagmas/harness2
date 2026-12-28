@@ -1,0 +1,6 @@
+<｜DSML｜ calls>
+<｜DSML｜ invoke name="read">
+<｜DSML｜ parameter name="path" string="true">test_durations.py</｜DSML｜ parameter>
+</｜DSML｜ calls>
+</｜DSML｜ invoke>
+</｜DSML｜ calls>

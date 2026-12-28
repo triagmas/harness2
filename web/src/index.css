@@ -1,0 +1,243 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/jetbrains-mono";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-sans: "Inter Variable", "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: "Geist Variable", "Inter Variable", ui-sans-serif, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-panel: var(--panel);
+  --color-panel-foreground: var(--panel-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-code: var(--code);
+  --color-code-foreground: var(--code-foreground);
+  --color-diff-add: var(--diff-add);
+  --color-diff-add-foreground: var(--diff-add-foreground);
+  --color-diff-del: var(--diff-del);
+  --color-diff-del-foreground: var(--diff-del-foreground);
+  --color-diff-hunk: var(--diff-hunk);
+  --color-diff-hunk-foreground: var(--diff-hunk-foreground);
+
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+
+  --radius-sm: calc(var(--radius) * 0.65);
+  --radius-md: calc(var(--radius) * 0.85);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/* Graphite Blue — light. Values are the design tokens from goal-and-requirements.md. */
+:root {
+  --radius: 7px;
+
+  --background: #f4f6fa;
+  --foreground: #14181f;
+  --card: #ffffff;
+  --card-foreground: #14181f;
+  --popover: #ffffff;
+  --popover-foreground: #14181f;
+  --primary: #2a63d1;
+  --primary-foreground: #ffffff;
+  --secondary: #e9edf3;
+  --secondary-foreground: #1b2130;
+  --muted: #edf1f6;
+  --muted-foreground: #5b6573;
+  --accent: #e7edf6;
+  --accent-foreground: #1b2130;
+  --destructive: #b42318;
+  --border: #d9e0e9;
+  --input: #d9e0e9;
+  --ring: #2a63d1;
+
+  --panel: #fbfcfe;
+  --panel-foreground: #14181f;
+  --success: #146c43;
+  --success-foreground: #ffffff;
+  --warning: #8a5a00;
+  --warning-foreground: #ffffff;
+  --code: #f8fafc;
+  --code-foreground: #1f2937;
+  --diff-add: #e8f7ee;
+  --diff-add-foreground: #146c43;
+  --diff-del: #fdecec;
+  --diff-del-foreground: #a61b1b;
+  --diff-hunk: #edf1f6;
+  --diff-hunk-foreground: #5b6573;
+
+  --sidebar: #f8fafc;
+  --sidebar-foreground: #14181f;
+  --sidebar-primary: #2a63d1;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #e7edf6;
+  --sidebar-accent-foreground: #1b2130;
+  --sidebar-border: #d9e0e9;
+  --sidebar-ring: #2a63d1;
+
+  --chart-1: #2f6fe0;
+  --chart-2: #146c43;
+  --chart-3: #8a5a00;
+  --chart-4: #7c3aed;
+  --chart-5: #a61b1b;
+
+  /* Geometry: compact AI workspace. */
+  --panel-left-w: 240px;
+  --panel-right-w: 320px;
+}
+
+/* Graphite Blue — dark, the default. */
+.dark {
+  --background: #111318;
+  --foreground: #e6eaf0;
+  --card: #1b1f27;
+  --card-foreground: #e6eaf0;
+  --popover: #1b1f27;
+  --popover-foreground: #e6eaf0;
+  --primary: #699cf7;
+  --primary-foreground: #0b1220;
+  --secondary: #282e38;
+  --secondary-foreground: #e6eaf0;
+  --muted: #232833;
+  --muted-foreground: #9aa4b2;
+  --accent: #282e38;
+  --accent-foreground: #e6eaf0;
+  --destructive: #f87171;
+  --border: #2a313c;
+  --input: #2a313c;
+  --ring: #699cf7;
+
+  --panel: #151920;
+  --panel-foreground: #e6eaf0;
+  --success: #6bd4a8;
+  --success-foreground: #0b1220;
+  --warning: #f2c94c;
+  --warning-foreground: #0b1220;
+  --code: #0d1015;
+  --code-foreground: #dbe2ec;
+  --diff-add: #10241a;
+  --diff-add-foreground: #7ee2a8;
+  --diff-del: #2a1618;
+  --diff-del-foreground: #ff9b9b;
+  --diff-hunk: #1f2530;
+  --diff-hunk-foreground: #9aa4b2;
+
+  --sidebar: #151920;
+  --sidebar-foreground: #e6eaf0;
+  --sidebar-primary: #699cf7;
+  --sidebar-primary-foreground: #0b1220;
+  --sidebar-accent: #282e38;
+  --sidebar-accent-foreground: #e6eaf0;
+  --sidebar-border: #2a313c;
+  --sidebar-ring: #699cf7;
+
+  --chart-1: #699cf7;
+  --chart-2: #6bd4a8;
+  --chart-3: #f2c94c;
+  --chart-4: #c084fc;
+  --chart-5: #f87171;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    @apply font-sans;
+    color-scheme: light;
+    font-size: 100%;
+  }
+
+  html.dark {
+    color-scheme: dark;
+  }
+
+  /* Font size control: scales rem-based text and controls without touching panel widths. */
+  html[data-font-size="sm"] {
+    font-size: 93%;
+  }
+
+  html[data-font-size="lg"] {
+    font-size: 108%;
+  }
+
+  html[data-font-family="mono"] body {
+    font-family: var(--font-mono);
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-size: 0.875rem;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--primary) 32%, transparent);
+  }
+
+  :where(a, button, [role="button"], [tabindex]):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+@utility scrollbar-thin {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+@utility flow-fade {
+  mask-image: linear-gradient(to bottom, transparent, black 12px);
+}
+
+/* Reduced motion must not hide the mock "running" state entirely. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

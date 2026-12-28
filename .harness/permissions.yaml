@@ -1,0 +1,50 @@
+# Права инструментов: `<инструмент>:<шаблон>`, шаблон — глоб со `*`.
+# deny старше allow; что не покрыто ни одним списком — вопрос в терминале.
+# Файл лежит в дереве харнесса, поэтому правится без перекомпиляции.
+
+deny:
+  # Разрушительное и необратимое.
+  - "bash:rm -rf *"
+  - "bash:git reset --hard*"
+  - "bash:git clean -*"
+  - "bash:git push --force*"
+  - "bash:sudo *"
+  - "bash:shutdown*"
+  - "bash:reboot*"
+  # Секреты и служебные файлы репозитория.
+  - "write:.git/*"
+  - "write:.env*"
+  - "write:*id_rsa*"
+  - "write:*credentials*"
+  - "read:*.env*"
+
+allow:
+  # Чтение своего репозитория — бесплатно.
+  - "read:*"
+  # Поиск по своей памяти — тоже чтение.
+  - "recall:*"
+  # Сборка и проверки: ровно те команды, которыми ведётся эта работа.
+  - "bash:cargo *"
+  - "bash:git status*"
+  - "bash:git diff*"
+  - "bash:git log*"
+  - "bash:git show*"
+  - "bash:git add*"
+  - "bash:git commit*"
+  - "bash:ls*"
+  - "bash:cat *"
+  - "bash:rg *"
+  - "bash:find *"
+  - "bash:wc *"
+  # Осмотр проекта: ничего не меняет, спрашивать не о чем.
+  - "bash:pwd*"
+  - "bash:head *"
+  - "bash:tail *"
+  - "bash:echo *"
+  - "bash:grep *"
+  - "bash:which *"
+  - "bash:uname*"
+  - "bash:date*"
+  - "bash:diff *"
+  - "bash:tree*"
+  - "bash:file *"

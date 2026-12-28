@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "kind": "harness2.pilot-plan",
+  "id": "m9d-offline-example",
+  "title": "M9-D offline mechanism check",
+  "workspace": "examples/m9d-pilot/fixture",
+  "tasks": {
+    "origin": {
+      "prompt": "Fix add in calc.py and run the tests.",
+      "check": {
+        "files": [
+          {
+            "path": "result.txt",
+            "equals": "ok"
+          }
+        ]
+      }
+    },
+    "held_out": {
+      "prompt": "This held-out case was not shown to the editors: add(-1, 1) must be 0.",
+      "check": {
+        "files": [
+          {
+            "path": "result.txt",
+            "equals": "ok"
+          }
+        ]
+      }
+    },
+    "next": {
+      "prompt": "Next task: add mul(a, b) to calc.py; the harness change must help here too.",
+      "check": {
+        "files": [
+          {
+            "path": "result.txt",
+            "equals": "ok"
+          }
+        ]
+      }
+    }
+  },
+  "budgets": {
+    "max_steps": 8,
+    "max_runs": 8,
+    "max_requests": 0,
+    "max_tokens": 0,
+    "max_spend_cents": 0,
+    "max_wall_secs": 600
+  },
+  "stub": {
+    "marker": "PILOT-IMPROVED-MARKER",
+    "result_path": "result.txt",
+    "ok": "ok",
+    "bad": "bad",
+    "edits": {
+      "editor-inv": [
+        {
+          "path": ".harness/systemprompt.md",
+          "content": "editor-inv: check the result before answering.",
+          "old": "Ты работаешь в одном репозитории"
+        }
+      ],
+      "editor-dom": [
+        {
+          "path": ".harness/systemprompt.md",
+          "content": "editor-dom: keep the contract explicit.",
+          "old": "Ты работаешь в одном репозитории"
+        }
+      ],
+      "composer": [
+        {
+          "path": ".harness/systemprompt.md",
+          "content": "PILOT-IMPROVED-MARKER",
+          "old": "Ты работаешь в одном репозитории"
+        }
+      ]
+    }
+  }
+}

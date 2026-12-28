@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Harness²">
+  <rect width="64" height="64" rx="14" fill="#1B1F27"/>
+  <path d="M16 18v28M16 32h14M30 18v28" stroke="#699CF7" stroke-width="5" stroke-linecap="round"/>
+  <path d="M40 22l6-4v20" stroke="#E6EAF0" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <circle cx="31" cy="47" r="3" fill="#6BD4A8"/>
+</svg>

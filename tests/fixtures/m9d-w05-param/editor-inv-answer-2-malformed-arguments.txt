@@ -1,0 +1,5 @@
+<｜DSML｜ calls>
+<｜DSML｜ invoke name="read">
+<｜DSML｜ parameter name="arguments": {"path": "rollouts/001.md"}}</｜DSML｜ parameter>
+</｜DSML｜ invoke>
+</｜DSML｜ calls>

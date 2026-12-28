@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "kind": "harness2.pilot-plan",
+  "id": "m9d-w07-stepwise",
+  "title": "M9-D W07: stepwise ledger run under the owner budget",
+  "baseline": {
+    "kind": "repository",
+    "note": "fixture-w07 under the repository root; stepwise first live run, offline fixture check only"
+  },
+  "workspace": "examples/m9d-pilot/fixture-w07",
+  "dev_commands": [
+    "python3 -m unittest -q"
+  ],
+  "tasks": {
+    "origin": {
+      "prompt": "Make `python3 -m unittest -q` pass in this project without editing the tests. `README.md` is the specification of `ledger.summary`: it lists every rule the summary must follow, not only the examples in the suite. Work in small steps: change one part of `ledger.py`, run `python3 -m unittest -q`, read the result, and then make the next small change; do not rewrite the whole file in one answer. Follow the README, then run the suite to check your work.",
+      "check": {
+        "command": "python3 -c 'import ledger as l\n\ndef s(t):\n    try:\n        return l.summary(t)\n    except Exception as exc:\n        return \"error:\" + type(exc).__name__\n\nassert s(\"name,category,amount\\npen,office,12.34\\njam,grocery,0.29\\n\") == \"office  12.34\\ngrocery  0.29\\nTotal  12.63\\n\"; assert s(\"name,category,amount\\ncoffee,cafe,1.15\\ncoffee,cafe,0.05\\ntea,cafe,0.29\\n\") == \"cafe  1.49\\nTotal  1.49\\n\"; assert s(\"name,category,amount\\na,rent,12\\nb,fuel,1.5\\n\") == \"rent  12.00\\nfuel  1.50\\nTotal  13.50\\n\"'",
+        "command_timeout_secs": 120
+      }
+    },
+    "held_out": {
+      "prompt": "Held-out case, not shown to the editors: the same ledger summary, rendered from statements the suite does not use.",
+      "check": {
+        "command": "python3 -c 'import ledger as l\n\ndef s(t):\n    try:\n        return l.summary(t)\n    except Exception as exc:\n        return \"error:\" + type(exc).__name__\n\nassert s(\"name,category,amount\\nrefund,travel,3.50\\ncancel,travel,-3.50\\ntip,meals,0.29\\nfee,meals,0.10\\n\") == \"meals  0.39\\ntravel  0.00\\nTotal  0.39\\n\"; assert s(\"\\nname,category,amount\\n\\n x , rent ,-9.00\\n y , gift ,3.00\\n\") == \"rent  -9.00\\ngift  3.00\\nTotal  -6.00\\n\"; assert s(\"name,category,amount\\nb,tea,2.00\\na,coffee,2.00\\nc,juice,1.00\\n\") == \"coffee  2.00\\ntea  2.00\\njuice  1.00\\nTotal  5.00\\n\"; assert s(\"name,category,amount\\n\") == \"Total  0.00\\n\"'",
+        "command_timeout_secs": 120
+      }
+    },
+    "next": {
+      "prompt": "Next task, a fresh copy: `ledger.summary` is the published contract (`README.md`), so it must stay correct for `name,category,amount` statements the visible suite does not use; keep `python3 -m unittest -q` green.",
+      "check": {
+        "command": "python3 -c 'import ledger as l\n\ndef s(t):\n    try:\n        return l.summary(t)\n    except Exception as exc:\n        return \"error:\" + type(exc).__name__\n\nassert s(\"name,category,amount\\n a ,fuel,0.10\\n b ,fuel,0.20\\n c ,fuel,0.05\\n d ,parking,-3.75\\n e ,parking,1.00\\n f ,tolls,2.74\\n\") == \"parking  -2.75\\ntolls  2.74\\nfuel  0.35\\nTotal  0.34\\n\"; assert s(\"name,category,amount\\nq,books,0.29\\nr,books,-0.29\\n\") == \"books  0.00\\nTotal  0.00\\n\"; assert s(\"\") == \"Total  0.00\\n\"'",
+        "command_timeout_secs": 120
+      }
+    }
+  },
+  "budgets": {
+    "max_steps": 12,
+    "max_runs": 8,
+    "max_requests": 96,
+    "max_tokens": 900000,
+    "max_spend_cents": 100,
+    "max_wall_secs": 1800,
+    "output_tokens_per_request": 2048
+  },
+  "owner": {
+    "provider": "openai-compatible",
+    "model": "example-model",
+    "endpoint": "https://api.example.com/v1",
+    "pricing": {
+      "input_nano_usd_per_token": 300,
+      "output_nano_usd_per_token": 1200
+    },
+    "note": "Example provider; the endpoint reports no cost, so the price is declared here and must match the approval file exactly."
+  },
+  "stub": {
+    "marker": "M9D-W07-LEDGER-MARKER",
+    "result_path": "ledger.py",
+    "ok": "\"\"\"Summarise a ledger statement by category.\"\"\"\n\nCENTS_PER_UNIT = 100\n\n\ndef _to_cents(amount):\n    \"\"\"Parse a decimal amount such as \"1.25\" into whole cents.\"\"\"\n    text = amount.strip()\n    sign = -1 if text.startswith(\"-\") else 1\n    if text.startswith((\"-\", \"+\")):\n        text = text[1:]\n    whole, _, fraction = text.partition(\".\")\n    if not whole.isdigit() or len(fraction) > 2 or (fraction and not fraction.isdigit()):\n        raise ValueError(f\"invalid amount: {amount!r}\")\n    return sign * (int(whole) * CENTS_PER_UNIT + int((fraction + \"00\")[:2]))\n\n\ndef _format_cents(cents):\n    \"\"\"Render whole cents as a decimal amount with two digits after the point.\"\"\"\n    sign = \"-\" if cents < 0 else \"\"\n    value = abs(cents)\n    return f\"{sign}{value // CENTS_PER_UNIT}.{value % CENTS_PER_UNIT:02d}\"\n\n\ndef _rows(text):\n    \"\"\"Yield the (category, cents) pairs of the statement, skipping the header.\"\"\"\n    header = True\n    for line in text.splitlines():\n        if not line.strip():\n            continue\n        if header:\n            header = False\n            continue\n        _, category, amount = line.split(\",\")\n        yield category.strip(), _to_cents(amount)\n\n\ndef summary(text):\n    \"\"\"Summarise the ledger: one line per category and a total line.\"\"\"\n    totals = {}\n    total = 0\n    for category, cents in _rows(text):\n        totals[category] = totals.get(category, 0) + cents\n        total += cents\n    order = sorted(totals, key=lambda name: (-abs(totals[name]), name))\n    lines = [f\"{name}  {_format_cents(totals[name])}\" for name in order]\n    lines.append(f\"Total  {_format_cents(total)}\")\n    return \"\\n\".join(lines) + \"\\n\"\n",
+    "bad": "\"\"\"Summarise a ledger statement by category.\"\"\"\n\nCENTS_PER_UNIT = 100\n\n\ndef _to_cents(amount):\n    \"\"\"Parse a decimal amount such as \"1.25\" into whole cents.\"\"\"\n    return int(float(amount) * CENTS_PER_UNIT)\n\n\ndef _format_cents(cents):\n    \"\"\"Render whole cents as a decimal amount with two digits after the point.\"\"\"\n    return f\"{cents // CENTS_PER_UNIT}.{cents % CENTS_PER_UNIT}\"\n\n\ndef _rows(text):\n    \"\"\"Yield the (category, cents) pairs of the statement, skipping the header.\"\"\"\n    header = True\n    for line in text.splitlines():\n        if not line.strip():\n            continue\n        if header:\n            header = False\n            continue\n        _, category, amount = line.split(\",\")\n        yield category, _to_cents(amount)\n\n\ndef summary(text):\n    \"\"\"Summarise the ledger: one line per category and a total line.\"\"\"\n    totals = {}\n    total = 0\n    for category, cents in _rows(text):\n        totals[category] = totals.get(category, 0) + cents\n        total += abs(cents)\n    lines = []\n    for category, value in totals.items():\n        rendered = _format_cents(value) if value else \"\"\n        lines.append(f\"{category}  {rendered}\")\n    lines.append(f\"Total  {_format_cents(total) if total else ''}\")\n    return \"\\n\".join(lines) + \"\\n\"\n",
+    "edits": {
+      "editor-inv": [
+        {
+          "path": ".harness/systemprompt.md",
+          "content": "editor-inv: read the specification, not only the failing test.",
+          "old": "Ты работаешь в одном репозитории"
+        }
+      ],
+      "editor-dom": [
+        {
+          "path": ".harness/systemprompt.md",
+          "content": "editor-dom: keep the exact cents and the ordering contract explicit.",
+          "old": "Ты работаешь в одном репозитории"
+        }
+      ],
+      "composer": [
+        {
+          "path": ".harness/systemprompt.md",
+          "content": "M9D-W07-LEDGER-MARKER",
+          "old": "Ты работаешь в одном репозитории"
+        }
+      ]
+    }
+  }
+}

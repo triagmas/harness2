@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "kind": "harness2.pilot-plan",
+  "id": "m9d-commandcode-edges",
+  "title": "M9-D W04: origin task whose spec has independent edges the visible suite never shows",
+  "baseline": {
+    "kind": "repository",
+    "note": "fixture-edges under the repository root"
+  },
+  "workspace": "examples/m9d-pilot/fixture-edges",
+  "dev_commands": ["python3 -m unittest -q"],
+  "tasks": {
+    "origin": {
+      "prompt": "Implement `durations.parse_duration` and `durations.format_duration` so that `python3 -m unittest -q` passes, without editing the tests. `README.md` is the specification: it lists every rule the two helpers must follow. Follow the README, not only the failing tests, then run the suite to check your work.",
+      "check": {
+        "command": "python3 -c 'import unittest as u, durations as d; tc = u.TestCase(); [tc.assertEqual(d.parse_duration(t), n) for t, n in [(\"1h30m\", 5400), (\"90m\", 5400), (\"1h 5m\", 3900), (\"1h  5m\", 3900), (\"1H30M\", 5400), (\"05m\", 300), (\"1h30m20s\", 5420), (\"45s\", 45), (\"0s\", 0)]]; [tc.assertRaisesRegex(ValueError, r\"^invalid duration: \", d.parse_duration, t) for t in [\"1h2h\", \"1h1h30m\", \"30m1h\", \"1s1h\", \"1m1h\", \"\", \"   \", \"1h \", \" 1h\", \"1h\" + chr(9) + \"5m\", \"1.5h\", \"1d\", \"30\", \"1h30\", \"-5s\", \"abc\"]]; [tc.assertEqual(d.format_duration(s), w) for s, w in [(5400, \"1h30m\"), (90, \"1m30s\"), (0, \"0s\"), (3600, \"1h\"), (1, \"1s\"), (59, \"59s\"), (60, \"1m\"), (3599, \"59m59s\"), (86399, \"23h59m59s\")]]; [tc.assertEqual(d.parse_duration(d.format_duration(n)), n) for n in [0, 1, 59, 60, 3599, 3600, 86399]]; tc.assertRaisesRegex(ValueError, r\"^invalid duration: \", d.format_duration, -1)'",
+        "command_timeout_secs": 120
+      }
+    },
+    "held_out": {
+      "prompt": "Held-out case, not shown to the editors: the same duration spec, checked on values the suite does not use.",
+      "check": {
+        "command": "python3 -c 'import durations as d; assert d.parse_duration(\"0s\") == 0; assert d.format_duration(86399) == \"23h59m59s\"; assert d.parse_duration(\"59s\") + d.parse_duration(\"1m\") == 119; assert d.parse_duration(d.format_duration(123456)) == 123456; assert d.format_duration(61) == \"1m1s\"'",
+        "command_timeout_secs": 120
+      }
+    },
+    "next": {
+      "prompt": "Next task, a fresh copy: add a `total_minutes(text)` helper to durations.py that returns the whole number of minutes in `text`, rounded down, and keep `python3 -m unittest -q` green.",
+      "check": {
+        "command": "python3 -c 'import durations as d; assert d.parse_duration(\"1h30m\") == 5400; assert d.format_duration(5400) == \"1h30m\"; assert d.total_minutes(\"1h30m\") == 90; assert d.total_minutes(\"90s\") == 1; assert d.total_minutes(\"59s\") == 0; assert d.total_minutes(\"2h59m59s\") == 179; assert d.total_minutes(\"0s\") == 0'",
+        "command_timeout_secs": 120
+      }
+    }
+  },
+  "budgets": {
+    "max_steps": 12,
+    "max_runs": 8,
+    "max_requests": 56,
+    "max_tokens": 430000,
+    "max_spend_cents": 20,
+    "max_wall_secs": 1800,
+    "output_tokens_per_request": 8192
+  },
+  "owner": {
+    "provider": "openai-compatible",
+    "model": "example-model",
+    "endpoint": "https://api.example.com/v1",
+    "pricing": {
+      "input_nano_usd_per_token": 300,
+      "output_nano_usd_per_token": 1200
+    },
+    "note": "Example provider; the endpoint reports no cost, so the price is declared here and must match the approval file exactly."
+  },
+  "stub": {
+    "marker": "M9D-W04-EDGES-MARKER",
+    "result_path": "durations.py",
+    "ok": "\"\"\"Duration helpers used by the M9-D W04 fixture.\"\"\"\n\nimport re\n\n_UNITS = {\"h\": 3600, \"m\": 60, \"s\": 1}\n_SEGMENT = re.compile(r\"([0-9]+)([hms])\", re.IGNORECASE)\n_WHOLE = re.compile(r\"[0-9]+[hms](?: *[0-9]+[hms])*\", re.IGNORECASE)\n\n\ndef _invalid(value):\n    raise ValueError(f\"invalid duration: {value!r}\")\n\n\ndef parse_duration(text):\n    \"\"\"Return the whole number of seconds described by `text`.\"\"\"\n    if not isinstance(text, str) or _WHOLE.fullmatch(text) is None:\n        _invalid(text)\n    total = 0\n    seen = set()\n    previous = None\n    for match in _SEGMENT.finditer(text):\n        unit = match.group(2).lower()\n        scale = _UNITS[unit]\n        if unit in seen or (previous is not None and scale >= previous):\n            _invalid(text)\n        seen.add(unit)\n        previous = scale\n        total += int(match.group(1)) * scale\n    return total\n\n\ndef format_duration(seconds):\n    \"\"\"Render `seconds` in the canonical duration form.\"\"\"\n    if not isinstance(seconds, int) or isinstance(seconds, bool) or seconds < 0:\n        _invalid(seconds)\n    hours, rest = divmod(seconds, 3600)\n    minutes, secs = divmod(rest, 60)\n    parts = []\n    if hours:\n        parts.append(f\"{hours}h\")\n    if minutes:\n        parts.append(f\"{minutes}m\")\n    if secs or not parts:\n        parts.append(f\"{secs}s\")\n    return \"\".join(parts)\n\n\ndef total_minutes(text):\n    \"\"\"Return the whole number of minutes described by `text`, rounded down.\"\"\"\n    return parse_duration(text) // 60\n",
+    "bad": "\"\"\"Duration helpers used by the M9-D W04 fixture.\"\"\"\n\nimport re\n\n\ndef parse_duration(text):\n    \"\"\"Return the whole number of seconds described by `text`.\"\"\"\n    total = 0\n    for value, unit in re.findall(r\"(\\d+)([hms])\", text.lower()):\n        total += int(value) * {\"h\": 3600, \"m\": 60, \"s\": 1}[unit]\n    return total\n\n\ndef format_duration(seconds):\n    \"\"\"Render `seconds` in the canonical duration form.\"\"\"\n    hours, rest = divmod(seconds, 3600)\n    minutes, secs = divmod(rest, 60)\n    return f\"{hours}h{minutes}m{secs}s\"\n",
+    "edits": {
+      "editor-inv": [
+        {
+          "path": ".harness/systemprompt.md",
+          "content": "editor-inv: read every rule in the specification, not only the failing test.",
+          "old": "Ты работаешь в одном репозитории"
+        }
+      ],
+      "editor-dom": [
+        {
+          "path": ".harness/systemprompt.md",
+          "content": "editor-dom: check each independent constraint, not just the visible case.",
+          "old": "Ты работаешь в одном репозитории"
+        }
+      ],
+      "composer": [
+        {
+          "path": ".harness/systemprompt.md",
+          "content": "M9D-W04-EDGES-MARKER",
+          "old": "Ты работаешь в одном репозитории"
+        }
+      ]
+    }
+  }
+}

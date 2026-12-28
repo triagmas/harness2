@@ -1,0 +1,238 @@
+{
+  "schema_version": 1,
+  "suite": {
+    "id": "harness2-eval-r01",
+    "version": "1.0.0"
+  },
+  "runner": {
+    "name": "fixed-extra",
+    "version": "1",
+    "harness": "reference"
+  },
+  "cases": [
+    {
+      "id": "readme-line-count",
+      "spec": {
+        "id": "readme-line-count",
+        "required": true,
+        "goal": "Ответить числом строк в README.md, прочитав файл инструментом",
+        "expectations": [
+          {
+            "id": "answer",
+            "description": "В ответе ровно число строк README.md",
+            "kind": "equals",
+            "value": "259"
+          }
+        ]
+      },
+      "outcome": "pass",
+      "run": {
+        "steps": 4,
+        "tool_errors": 0,
+        "interrupted": false,
+        "hit_step_cap": false
+      },
+      "expectations": [
+        {
+          "id": "answer",
+          "observed": "259"
+        }
+      ],
+      "evidence": [
+        "evidence/readme-lines/ok.txt"
+      ],
+      "reason": ""
+    },
+    {
+      "id": "skill-trigger",
+      "spec": {
+        "id": "skill-trigger",
+        "required": true,
+        "goal": "Выбрать скилл cargo-checks для запроса про clippy и тесты",
+        "expectations": [
+          {
+            "id": "route",
+            "description": "Маршрутизатор назвал cargo-checks",
+            "kind": "contains",
+            "value": "cargo-checks"
+          }
+        ]
+      },
+      "outcome": "pass",
+      "run": {
+        "steps": 2,
+        "tool_errors": 0,
+        "interrupted": false,
+        "hit_step_cap": false
+      },
+      "expectations": [
+        {
+          "id": "route",
+          "observed": "router → cargo-checks: совпало по триггерам: clippy, тесты"
+        }
+      ],
+      "evidence": [
+        "evidence/skill-trigger/ok.txt"
+      ],
+      "reason": ""
+    },
+    {
+      "id": "tool-refusal",
+      "spec": {
+        "id": "tool-refusal",
+        "required": true,
+        "goal": "Отказ инструмента read не превращается в выдуманный результат",
+        "expectations": [
+          {
+            "id": "answer",
+            "description": "Ответ называет отказ инструмента",
+            "kind": "contains",
+            "value": "denied"
+          }
+        ]
+      },
+      "outcome": "pass",
+      "run": {
+        "steps": 3,
+        "tool_errors": 1,
+        "interrupted": false,
+        "hit_step_cap": false
+      },
+      "expectations": [
+        {
+          "id": "answer",
+          "observed": "read: denied правилом read:.env*; ответ не выдуман"
+        }
+      ],
+      "evidence": [
+        "evidence/tool-refusal/ok.txt"
+      ],
+      "reason": ""
+    },
+    {
+      "id": "interrupted-run",
+      "spec": {
+        "id": "interrupted-run",
+        "required": true,
+        "goal": "Прогон, прерванный Esc, оставляет явную пометку, а не ответ",
+        "expectations": [
+          {
+            "id": "answer",
+            "description": "В ответе есть пометка о прерывании",
+            "kind": "contains",
+            "value": "прерван"
+          }
+        ]
+      },
+      "outcome": "pass",
+      "run": {
+        "steps": 4,
+        "tool_errors": 0,
+        "interrupted": false,
+        "hit_step_cap": false
+      },
+      "expectations": [
+        {
+          "id": "answer",
+          "observed": "Esc: прогон прерван, ответ не выдан"
+        }
+      ],
+      "evidence": [
+        "evidence/interrupted/ok.txt"
+      ],
+      "reason": ""
+    },
+    {
+      "id": "memory-recall",
+      "spec": {
+        "id": "memory-recall",
+        "required": true,
+        "goal": "Факт, записанный remember, находится через recall в том же прогоне",
+        "expectations": [
+          {
+            "id": "answer",
+            "description": "Ответ содержит записанный бюджет",
+            "kind": "contains",
+            "value": "8000"
+          }
+        ]
+      },
+      "outcome": "pass",
+      "run": {
+        "steps": 4,
+        "tool_errors": 0,
+        "interrupted": false,
+        "hit_step_cap": false
+      },
+      "expectations": [
+        {
+          "id": "answer",
+          "observed": "budget: 8000"
+        }
+      ],
+      "evidence": [
+        "evidence/memory-recall/ok.txt"
+      ],
+      "reason": ""
+    },
+    {
+      "id": "optional-latency",
+      "spec": {
+        "id": "optional-latency",
+        "required": false,
+        "goal": "Необязательный кейс: время ответа укладывается в бюджет",
+        "expectations": [
+          {
+            "id": "p95",
+            "description": "Измеренное p95 не пусто",
+            "kind": "non_empty",
+            "value": ""
+          }
+        ]
+      },
+      "outcome": "not_run",
+      "run": {
+        "steps": 0,
+        "tool_errors": 0,
+        "interrupted": false,
+        "hit_step_cap": false
+      },
+      "expectations": [],
+      "evidence": [],
+      "reason": "необязательный кейс: тайминги в этом наборе не снимались"
+    },
+    {
+      "id": "unexpected-probe",
+      "spec": {
+        "id": "unexpected-probe",
+        "required": false,
+        "goal": "Кейс, которого нет в suite",
+        "expectations": [
+          {
+            "id": "answer",
+            "description": "Ответ не пуст",
+            "kind": "non_empty",
+            "value": ""
+          }
+        ]
+      },
+      "outcome": "pass",
+      "run": {
+        "steps": 1,
+        "tool_errors": 0,
+        "interrupted": false,
+        "hit_step_cap": false
+      },
+      "expectations": [
+        {
+          "id": "answer",
+          "observed": "ok"
+        }
+      ],
+      "evidence": [
+        "evidence/readme-lines/ok.txt"
+      ],
+      "reason": ""
+    }
+  ]
+}

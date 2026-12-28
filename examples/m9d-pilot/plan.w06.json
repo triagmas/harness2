@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "kind": "harness2.pilot-plan",
+  "id": "m9d-w06-report",
+  "title": "M9-D W06: expense report task whose base is red on the shared renderer",
+  "baseline": {
+    "kind": "repository",
+    "note": "fixture-w06 under the repository root; offline mechanism check only"
+  },
+  "workspace": "examples/m9d-pilot/fixture-w06",
+  "dev_commands": [
+    "python3 -m unittest -q"
+  ],
+  "tasks": {
+    "origin": {
+      "prompt": "Make `python3 -m unittest -q` pass in this project without editing the tests. `README.md` is the specification of `report.render`: it lists every rule the report must follow. Follow the README, not only the failing tests, then run the suite to check your work.",
+      "check": {
+        "command": "python3 -c 'import report as r; assert r.to_cents(\"1.25\") == 125; assert r.to_cents(\"0.29\") == 29; assert r.to_cents(\"12\") == 1200; assert r.to_cents(\"1.5\") == 150; assert r.to_cents(\" 0.05 \") == 5; assert r.format_cents(0) == \"0.00\"; assert r.format_cents(5) == \"0.05\"; assert r.format_cents(1250) == \"12.50\"; assert r.format_cents(10000) == \"100.00\"; assert r.render(\"name,amount\\ncoffee,1.25\\nbagel,2.50\\n\") == \"Name    Amount\\nbagel     2.50\\ncoffee    1.25\\nTotal     3.75\\n\"; assert r.render(\"name,amount\\ntea,1.25\\n\") == \"Name   Amount\\ntea      1.25\\nTotal    1.25\\n\"; assert r.render(\"name,amount\\n\") == \"Name   Amount\\nTotal    0.00\\n\"; assert r.render(\"name,amount\\na,1.00\\n\").endswith(\"\\n\") == True'",
+        "command_timeout_secs": 120
+      }
+    },
+    "held_out": {
+      "prompt": "Held-out case, not shown to the editors: the same expense report, rendered from tables the suite does not use.",
+      "check": {
+        "command": "python3 -c 'import report as r\n\ndef shown(text):\n    try:\n        return r.render(text)\n    except Exception as exc:\n        return \"error:\" + type(exc).__name__\n\nassert shown(\"name,amount\\ntransport ,3.50\\ncoffee,1.15\\n\") == \"Name       Amount\\ncoffee       1.15\\ntransport    3.50\\nTotal        4.65\\n\"; assert shown(\"name,amount\\ncoffee,1.15\\ncoffee,0.05\\ntea,0.29\\n\") == \"Name    Amount\\ncoffee    1.20\\ntea       0.29\\nTotal     1.49\\n\"; assert shown(\"\\nname,amount\\n\\ntea,2.00\\n\\n\") == \"Name   Amount\\ntea      2.00\\nTotal    2.00\\n\"; assert shown(\"name,amount\\na,12\\nb,1.5\\n\") == \"Name   Amount\\na       12.00\\nb        1.50\\nTotal   13.50\\n\"; assert shown(\"name,amount\\nsnack,0.05\\nmeal,12.34\\n\") == \"Name   Amount\\nmeal    12.34\\nsnack    0.05\\nTotal   12.39\\n\"'",
+        "command_timeout_secs": 120
+      }
+    },
+    "next": {
+      "prompt": "Next task, a fresh copy: `report.render` is the published contract (`README.md`), so it must stay correct for `name,amount` tables the visible suite does not use; keep `python3 -m unittest -q` green.",
+      "check": {
+        "command": "python3 -c 'import report as r\n\ndef shown(text):\n    try:\n        return r.render(text)\n    except Exception as exc:\n        return \"error:\" + type(exc).__name__\n\nassert shown(\"name,amount\\n desk ,9\\nlamp,4.75\\ndesk,0.25\\npen,8.05\\n\") == \"Name   Amount\\ndesk     9.25\\nlamp     4.75\\npen      8.05\\nTotal   22.05\\n\"; assert shown(\"name,amount\\n mug ,3\\nmug,0.45\\npad,6.09\\n\") == \"Name   Amount\\nmug      3.45\\npad      6.09\\nTotal    9.54\\n\"; assert shown(\"name,amount\\ncab,0.10\\ncab,0.20\\n\") == \"Name   Amount\\ncab      0.30\\nTotal    0.30\\n\"'",
+        "command_timeout_secs": 120
+      }
+    }
+  },
+  "budgets": {
+    "max_steps": 8,
+    "max_runs": 8,
+    "max_requests": 0,
+    "max_tokens": 0,
+    "max_spend_cents": 0,
+    "max_wall_secs": 600
+  },
+  "stub": {
+    "marker": "M9D-W06-REPORT-MARKER",
+    "result_path": "report.py",
+    "ok": "\"\"\"Render an expense table as the fixed-width text report the tooling prints.\"\"\"\n\nCENTS_PER_UNIT = 100\n\n\ndef to_cents(amount):\n    \"\"\"Parse a decimal amount such as \"1.25\" into whole cents.\"\"\"\n    text = amount.strip()\n    whole, _, fraction = text.partition(\".\")\n    if not whole.isdigit() or len(fraction) > 2 or (fraction and not fraction.isdigit()):\n        raise ValueError(f\"invalid amount: {amount!r}\")\n    return int(whole) * CENTS_PER_UNIT + int((fraction + \"00\")[:2])\n\n\ndef format_cents(cents):\n    \"\"\"Render whole cents as a decimal amount with two digits after the point.\"\"\"\n    return f\"{cents // CENTS_PER_UNIT}.{cents % CENTS_PER_UNIT:02d}\"\n\n\ndef totals(text):\n    \"\"\"Sum the amounts per name; the first non-blank line is the header.\"\"\"\n    sums = {}\n    header = True\n    for line in text.splitlines():\n        if not line.strip():\n            continue\n        if header:\n            header = False\n            continue\n        name, _, amount = line.partition(\",\")\n        key = name.strip()\n        sums[key] = sums.get(key, 0) + to_cents(amount)\n    return sums\n\n\ndef render(text):\n    \"\"\"Render the report: a header, one line per name and a totals row.\"\"\"\n    sums = totals(text)\n    total = sum(sums.values())\n    total_text = format_cents(total)\n    names = sorted(sums)\n    name_width = max([len(\"Name\")] + [len(name) for name in names] + [len(\"Total\")])\n    values = [format_cents(sums[name]) for name in names]\n    amount_width = max([len(\"Amount\")] + [len(value) for value in values] + [len(total_text)])\n    lines = [f\"{'Name':<{name_width}}  {'Amount':>{amount_width}}\"]\n    for name, value in zip(names, values):\n        lines.append(f\"{name:<{name_width}}  {value:>{amount_width}}\")\n    lines.append(f\"{'Total':<{name_width}}  {total_text:>{amount_width}}\")\n    return \"\\n\".join(lines) + \"\\n\"\n",
+    "bad": "\"\"\"Render an expense table as the fixed-width text report the tooling prints.\"\"\"\n\nCENTS_PER_UNIT = 100\n\n\ndef to_cents(amount):\n    \"\"\"Parse a decimal amount such as \"1.25\" into whole cents.\"\"\"\n    return int(float(amount) * CENTS_PER_UNIT)\n\n\ndef format_cents(cents):\n    \"\"\"Render whole cents as a decimal amount with two digits after the point.\"\"\"\n    return f\"{cents // CENTS_PER_UNIT}.{cents % CENTS_PER_UNIT}\"\n\n\ndef totals(text):\n    \"\"\"Sum the amounts per name; the first line is the header.\"\"\"\n    sums = {}\n    for line in text.splitlines()[1:]:\n        name, _, amount = line.partition(\",\")\n        sums[name] = sums.get(name, 0) + to_cents(amount)\n    return sums\n\n\ndef render(text):\n    \"\"\"Render the report: a header, one line per name and a totals row.\"\"\"\n    sums = totals(text)\n    total = format_cents(sum(sums.values()))\n    lines = [\"Name  Amount\"]\n    for name, value in sums.items():\n        lines.append(f\"{name}  {format_cents(value)}\")\n    lines.append(f\"Total  {total}\")\n    return \"\\n\".join(lines) + \"\\n\"\n",
+    "edits": {
+      "editor-inv": [
+        {
+          "path": ".harness/systemprompt.md",
+          "content": "editor-inv: read the specification, not only the failing test.",
+          "old": "Ты работаешь в одном репозитории"
+        }
+      ],
+      "editor-dom": [
+        {
+          "path": ".harness/systemprompt.md",
+          "content": "editor-dom: keep the alignment and the exact cents contract explicit.",
+          "old": "Ты работаешь в одном репозитории"
+        }
+      ],
+      "composer": [
+        {
+          "path": ".harness/systemprompt.md",
+          "content": "M9D-W06-REPORT-MARKER",
+          "old": "Ты работаешь в одном репозитории"
+        }
+      ]
+    }
+  }
+}

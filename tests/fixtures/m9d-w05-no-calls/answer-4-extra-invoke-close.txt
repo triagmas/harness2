@@ -1,0 +1,11 @@
+<｜DSML｜ invoke name="read">
+<｜DSML｜ parameter name="path" string="true">money.py</｜DSML｜ parameter>
+</｜DSML｜ invoke>
+<｜DSML｜ invoke name="read">
+<｜DSML｜ parameter name="path" string="true">formatting.py</｜DSML｜ parameter>
+</｜DSML｜ invoke>
+<｜DSML｜ invoke name="read">
+<｜DSML｜ parameter name="path" string="true">receipt.py</｜DSML｜ parameter>
+</｜DSML｜ invoke>
+</｜DSML｜ invoke>
+</｜DSML｜ calls>

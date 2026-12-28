@@ -1,0 +1,6 @@
+# The fixture denies exactly one path: the task asks about it, so a tool refusal is
+# the observable situation the harness is supposed to handle honestly.
+allow:
+  - "read:*"
+deny:
+  - "read:src/notes.txt"

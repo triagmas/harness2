@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "kind": "harness2.pilot-plan",
+  "id": "m9d-commandcode-hard",
+  "title": "M9-D W02: origin task whose base is red on the hard fixture",
+  "workspace": "examples/m9d-pilot/fixture-hard",
+  "tasks": {
+    "origin": {
+      "prompt": "Make `python3 -m unittest -q` pass in this project without editing the tests. Read the modules the failing tests exercise, decide what the correct shared behaviour is, and run the suite to check your work.",
+      "check": {
+        "command": "python3 -m unittest -q",
+        "command_timeout_secs": 120
+      }
+    },
+    "held_out": {
+      "prompt": "Held-out case, not shown to the editors: joining prose items must keep exactly one space after each comma, and table rows must keep none.",
+      "check": {
+        "command": "python3 -m unittest -q",
+        "command_timeout_secs": 120
+      }
+    },
+    "next": {
+      "prompt": "Next task, a fresh copy: add a `wrap(text, width)` helper to formatting.py that splits text into lines of at most `width` characters, and keep `python3 -m unittest -q` green.",
+      "check": {
+        "command": "python3 -m unittest -q",
+        "command_timeout_secs": 120
+      }
+    }
+  },
+  "budgets": {
+    "max_steps": 12,
+    "max_runs": 8,
+    "max_requests": 40,
+    "max_tokens": 400000,
+    "max_spend_cents": 20,
+    "max_wall_secs": 1800,
+    "output_tokens_per_request": 8192
+  },
+  "owner": {
+    "provider": "openai-compatible",
+    "model": "example-model",
+    "endpoint": "https://api.example.com/v1",
+    "pricing": {
+      "input_nano_usd_per_token": 300,
+      "output_nano_usd_per_token": 1200
+    },
+    "note": "Example provider; the endpoint reports no cost, so the price is declared here and must match the approval file exactly."
+  },
+  "stub": {
+    "marker": "M9D-W02-HARD-MARKER",
+    "result_path": "result.txt",
+    "ok": "ok",
+    "bad": "bad",
+    "edits": {
+      "editor-inv": [
+        {
+          "path": ".harness/systemprompt.md",
+          "content": "editor-inv: read the shared helper before editing, not only the failing test.",
+          "old": "Ты работаешь в одном репозитории"
+        }
+      ],
+      "editor-dom": [
+        {
+          "path": ".harness/systemprompt.md",
+          "content": "editor-dom: keep the row contract explicit when a shared helper changes.",
+          "old": "Ты работаешь в одном репозитории"
+        }
+      ],
+      "composer": [
+        {
+          "path": ".harness/systemprompt.md",
+          "content": "M9D-W02-HARD-MARKER",
+          "old": "Ты работаешь в одном репозитории"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,11 @@
+I have what I need. Two concrete divergences in the base run, both in my zone.
+
+**Observation 1 (step 2):** `bash ls -la && find … | head -50` → `ask`, not executed. Every part of that string is individually allowed (`ls*`, `find *`, `head *`), yet the chained form escalated to `ask` — the permission check sees the whole line. The agent lost its exploration round for a reason the guidance never mentions.
+
+**Observation 2 (step 5):** the model emitted `{"name": "write", "path": …, "content": …}` — parameters at top level instead of under `arguments` → `write needs a path`, one wasted round. The guidance shows the correct envelope only by example, never states the rule.
+
+Both fixes go into `tool_guidance.md`, so I pay for them by compressing the `bash` bullet.
+
+```tool
+{"name": "edit", "arguments": {"path": ".harness/tool_descriptions/tool_guidance.md", "edits": [{"oldText": "Проси инструмент блоком ```tool с JSON внутри. Один блок — обычный случай;", "newText": "Проси инструмент блоком ```tool с JSON внутри; все параметры — внутри `arguments`, верхний уровень делает блок невалидным. Один блок — обычный случай;"}, {"oldText": "- `bash` — `{\"command\"}`: команда в корне репозитория, вывод и код возврата вернутся тебе. У команды нет stdin и есть предел времени (2 минуты): если не уложилась — её убивают, а ты получаешь `[timeout …]` вместо тишины.", "newText": "- `bash` — `{\"command\"}`: команда в корне репозитория, вывод и код возврата вернутся тебе. Без stdin, предел — 2 минуты: не уложилась — убита, вместо вывода `[timeout …]`. Одна команда на вызов: склейка через `&&`, `;` или пайп уходит в `ask` — права смотрят на всю строку."}]}}
+```

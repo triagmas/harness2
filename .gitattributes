@@ -1,0 +1,3 @@
+# The harness reads, compares and prints file contents; a CRLF checkout on Windows
+# would make the working copy differ from the repository and from every other machine.
+* text=auto eol=lf

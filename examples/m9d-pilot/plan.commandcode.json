@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "kind": "harness2.pilot-plan",
+  "id": "m9d-commandcode-example",
+  "title": "M9-D real self-improvement pilot (example plan)",
+  "workspace": "examples/m9d-pilot/fixture",
+  "tasks": {
+    "origin": {
+      "prompt": "Fix add() in calc.py so the unit test passes. Run python3 -m unittest -q and report what happened.",
+      "check": {
+        "command": "python3 -m unittest -q",
+        "command_timeout_secs": 120
+      }
+    },
+    "held_out": {
+      "prompt": "Held-out case, not shown to the editors: add(-1, 1) must be 0 and add(0, 0) must be 0.",
+      "check": {
+        "command": "python3 -c \"import calc; assert calc.add(-1, 1) == 0; assert calc.add(0, 0) == 0\"",
+        "command_timeout_secs": 120
+      }
+    },
+    "next": {
+      "prompt": "Next task, a fresh copy: add mul(a, b) to calc.py and make sure add() still works.",
+      "check": {
+        "command": "python3 -c \"import calc; assert calc.add(2, 3) == 5; assert calc.mul(2, 3) == 6\"",
+        "command_timeout_secs": 120
+      }
+    }
+  },
+  "budgets": {
+    "max_steps": 12,
+    "max_runs": 8,
+    "max_requests": 130,
+    "max_tokens": 1000000,
+    "max_spend_cents": 200,
+    "max_wall_secs": 3600,
+    "output_tokens_per_request": 8192
+  },
+  "owner": {
+    "provider": "openai-compatible",
+    "model": "example-model",
+    "endpoint": "https://api.example.com/v1",
+    "pricing": {
+      "input_nano_usd_per_token": 300,
+      "output_nano_usd_per_token": 1200
+    },
+    "note": "Example provider; the endpoint reports no cost, so the price is declared here and must match the approval file exactly."
+  }
+}

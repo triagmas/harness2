@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "id": "all-fail",
+  "version": "1.0.0",
+  "title": "P1: фактические проверки провалены, ни одного pass",
+  "description": "Мягкие правила не должны превращать ноль подтверждённых pass в PASS, даже если все кейсы необязательны и регрессий нет.",
+  "rules": {
+    "max_regressions": 0,
+    "required_must_pass": false,
+    "min_candidate_pass_ratio": 0.0
+  },
+  "cases": [
+    {
+      "id": "optional-check",
+      "required": false,
+      "goal": "Необязательный кейс, который фактически выполнялся",
+      "expectations": [
+        {
+          "id": "answer",
+          "description": "Ответ равен ожидаемому",
+          "kind": "equals",
+          "value": "right"
+        }
+      ]
+    }
+  ]
+}
