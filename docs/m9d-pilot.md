@@ -14,8 +14,10 @@
 
 ## Offline-режим
 
-Примеры планов и фикстур лежат в [`examples/m9d-pilot/`](../examples/m9d-pilot/). Offline-план
-заменяет модель детерминированной заглушкой, поэтому проверяет только оркестрацию:
+Примеры планов и фикстур лежат в [`examples/m9d-pilot/`](../examples/m9d-pilot/). Там 17
+планов: 11 stub-планов проходят `prepare --mode offline`, 6 real-only планов штатно требуют
+real-режим и отдельное разрешение владельца. Offline-план заменяет модель детерминированной
+заглушкой, поэтому проверяет только оркестрацию:
 
 - подготовку и валидацию плана, baseline и копий рабочего дерева;
 - вызовы инструментов, права и бюджеты;
@@ -46,7 +48,7 @@ Offline-режим не использует сеть, провайдера и �
 Real-режим подключает OpenAI-совместимый endpoint из вашего окружения и требует:
 
 - `plan.owner` (provider, model, endpoint, pricing) в плане;
-- файл approval вне workspace и `HARNESS_APPROVAL_FILE`;
+- файл approval вне workspace и `HARNESS_PILOT_APPROVAL`;
 - `HARNESS_LIVE_PILOT_ALLOW=1`, `HARNESS_MAX_MODEL_REQUESTS` и `HARNESS_MODEL_LOG`;
 - явное разрешение владельца на модель, бюджет и передачу prompt'а.
 
