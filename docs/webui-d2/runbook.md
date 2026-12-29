@@ -15,15 +15,15 @@ OpenAI-совместимый stub на loopback. Ключ провайдера 
 Linux/macOS/WSL:
 
 ```bash
-cd ~/src/harness_2
+cd /path/to/harness2
 cargo build --bins
 cd web && npm ci && npm run build && cd ..
 ```
 
-Windows PowerShell (без зашитых диcков; путь от домашнего каталога):
+Windows PowerShell (без зашитых дисков; путь от домашнего каталога):
 
 ```powershell
-cd "$env:USERPROFILE\src\harness_2"
+cd "$env:USERPROFILE\src\harness2"
 cargo build --bins
 cd web
 npm ci
@@ -114,7 +114,7 @@ npm run typecheck
 npm run lint
 npm run build
 npm run test:ui        # Playwright на настоящем стеке
-npm run screenshots    # отдельно; обновляет docs/webui-d2/screenshots
+npm run screenshots    # отдельно; пишет снимки локально в docs/webui-d2/screenshots
 ```
 
 `test:ui` запускает `web/tests/fixtures/serve-stack.mjs`: настоящий `harness serve` на
@@ -122,14 +122,15 @@ npm run screenshots    # отдельно; обновляет docs/webui-d2/scre
 проверяют реальные статусы, шаги и SSE, а не моки. Перед ними нужны
 `cargo build --bins` и `npm run build`.
 
-`npm run screenshots` — единственная команда, которая перезаписывает PNG; обычный
-`test:ui` эталонные изображения не трогает.
+`npm run screenshots` — отдельная команда, которая пишет PNG локально; снимки не хранятся в
+репозитории, а обычный `test:ui` их не трогает.
 
 ## CI
 
-`.github/workflows/checks.yml`: Rust (Ubuntu + Windows: fmt, clippy, test) и Web
-(Ubuntu + Windows: typecheck, lint, build, Playwright с установкой Chromium).
-Секреты и ключи модели не используются; stub запускается на loopback.
+`.github/workflows/checks.yml` в публичном репозитории запускает только Linux Rust
+(`fmt`, `clippy`, `test`) на стандартном runner'е с правами `contents: read`. Windows-гейт и
+Web-проверки (typecheck, lint, build, Playwright) выполняются локально. Секреты и ключи модели
+не используются; stub запускается на loopback.
 
 ## Ограничения и безопасность
 
@@ -137,6 +138,7 @@ npm run screenshots    # отдельно; обновляет docs/webui-d2/scre
 - Мутации требуют `X-Harness-CSRF: 1`; POST без него — 403.
 - Ключ провайдера не попадает в JSON, SSE, логи и браузерное хранилище.
 - Инструменты выполняются с реальными `.harness/permissions.yaml`; `ask` в D2 не
-  подтверждается и считается отказом. Записи вне проекта запрещены (`confine`).
+  подтверждается и считается отказом (в текущем WebUI подтверждение реализовано, см.
+  [`docs/webui-d3/`](../webui-d3/README.md)). Записи вне проекта запрещены (`confine`).
 - Diff Review, Subagents, токены и стоимость в D2 не подключены: экраны показывают
-  `Not available in D2`, значения не выдумываются.
+  `Not available in D2`, значения не выдумываются (реальные Diff/Subagents добавлены в D4).

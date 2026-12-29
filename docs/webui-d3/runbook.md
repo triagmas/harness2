@@ -104,11 +104,11 @@ cd web
 npx playwright test tests/ui.spec.ts -g "interactive permission"
 ```
 
-Скриншоты (не входят в `test:ui`; перезаписывают tracked PNG только по явной команде):
+Скриншоты (не входят в `test:ui`; пишутся только по явной команде, в репозиторий не входят):
 
 ```sh
 cd web
-npm run screenshots:d3   # docs/webui-d3/screenshots, 1280/1440/1920, light/dark
+npm run screenshots:d3   # локально в docs/webui-d3/screenshots, 1280/1440/1920, light/dark
 ```
 
 ## Что делать, если…

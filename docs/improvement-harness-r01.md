@@ -1,4 +1,4 @@
-# Improvement Harness R01 — версионируемые уроки для брифов редакторов
+# Improvement Harness — версионируемые уроки для брифов редакторов
 
 Статус: реализовано. Уроки `library/harness` стали явным версионируемым
 improvement-harness артефактом.
@@ -89,10 +89,10 @@ improvement-harness артефактом.
 запись в бриф.
 
 **Обратная совместимость.** Пустой каталог (или его отсутствие) даёт пустую строку, и бриф остаётся
-побайтово прежним. Это закреплено двумя тестами: `an_empty_catalog_leaves_the_brief_byte_for_byte_unchanged`
-(`src/improve.rs`, сравнение с брифом ревизии `520bcc4`) и
-`an_empty_catalog_leaves_the_editor_brief_unchanged` (`tests/improve_cycle.rs`, сравнение двух
-прогонов цикла).
+побайтово прежним. Это закреплено двумя тестами:
+`an_empty_catalog_leaves_the_brief_byte_for_byte_unchanged` (`src/improve.rs`, сравнение с
+брифом до добавления секции) и `an_empty_catalog_leaves_the_editor_brief_unchanged`
+(`tests/improve_cycle.rs`, сравнение двух прогонов цикла).
 
 **Битый каталог останавливает итерацию до первого прогона.** Редактору нельзя сказать «уроков
 нет», когда на самом деле каталог не читается; `improve` возвращает ошибку с именем файла и
